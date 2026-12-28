@@ -35,40 +35,26 @@ TEST_LIMIT = 9999
 # Set True jika ingin menimpa gambar lama di output_covers; False untuk auto-resume
 OVERWRITE_EXISTING = True
 
-# Hanya 158 ID target berikut yang akan di-remake & di-update link Foto Sampul-nya di Excel output
+# Hanya 18 ID target berikut yang akan di-remake & di-update link Foto Sampul-nya di Excel output
 TARGET_IDS = {
-    "53401445708", "53401445711", "53451496897", "53554062719", "53554062723",
-    "53558220633", "53558220655", "54011385392", "54154067313", "54416040221",
-    "54501436050", "54651501682", "54701917837", "54801725319", "55001637355",
-    "55001637362", "55001637365", "55001637470", "55101637328", "55201637325",
-    "55201637342", "55201637346", "55201637400", "55201637401", "55201637457",
-    "55201637463", "55301637356", "55301637363", "55301637375", "55301637426",
-    "55301637430", "55357184289", "55357184299", "55357184300", "55357184301",
-    "55451656675", "55461374380", "55551647022", "55551647029", "55651491217",
-    "55651647008", "55661385504", "55751646988", "55751646991", "55751646993",
-    "55751646999", "55761385438", "55761385454", "55761385460", "55851491172",
-    "55851491196", "55851646995", "55851647050", "55857209115", "55861376979",
-    "55861376980", "55861377001", "55901637434", "55901637444", "55901637451",
-    "56001637359", "56001637364", "56001637479", "56051445589", "56051445603",
-    "56051445665", "56101496069", "56101508924", "56101637327", "56101637331",
-    "56101637346", "56151445631", "56158209856", "56351445646", "56351445649",
-    "56351445650", "56351445653", "56351445654", "56351445659", "56351445660",
-    "56351445663", "56406601229", "56561380571", "56561380579", "56751445581",
-    "56751445634", "56751669398", "56751669399", "56751669405", "56851445595",
-    "56851445657", "56851445714", "56851445715", "56951647028", "56951647029",
-    "57051647014", "57151445609", "57151445666", "57151445673", "57151646996",
-    "57151647101", "57351436002", "57401506368", "57401506377", "57401506378",
-    "57408215745", "57408215764", "57408215765", "57451445644", "57451445645",
-    "57451445701", "57451445712", "57451445715", "57451647027", "57451647030",
-    "57451647052", "57501506337", "57501506379", "57501506445", "57508215681",
-    "57508215747", "57508215748", "57551445618", "57551445621", "57551445622",
-    "57551445633", "57551445641", "57551445643", "57551445644", "57751445876",
-    "57801445813", "57804071688", "57804071691", "57804071750", "57851445626",
-    "57851445631", "57851445632", "57851445634", "57851445638", "57851445646",
-    "57851445651", "57851445653", "57904071649", "57904071650", "58051445626",
-    "58051445627", "58051445635", "58051445637", "58051445688", "58051445693",
-    "58051445694", "58051445695", "58051445701", "58066038045", "58066038046",
-    "58066038047", "58066038048", "58101664309",
+    "53451496897",
+    "54154067313",
+    "54416040221",
+    "54801725319",
+    "55201637342",
+    "55201637325",
+    "55751646991",
+    "56561380571",
+    "56951647028",
+    "56951647029",
+    "57151646996",
+    "57351436002",
+    "57551445622",
+    "57904071649",
+    "58051445626",
+    "58051445635",
+    "58066038048",
+    "58066038046",
 }
 
 # Mapping manual AppID Steam yang terverifikasi (untuk game delisted / ambigu / remake)
@@ -110,6 +96,7 @@ MANUAL_APPID_MAP = {
     "57801445813": 19830,    # Tom Clancy's Rainbow Six 3: Raven Shield - bukan Siege (359550)
     "57551445618": 623280,   # Dungeons & Dragons: Dark Alliance - bukan D&D Online (206480)
     "55001637362": 638970,   # Yakuza 0 (delisted original)
+    "56561380571": 3265700,  # Vampire Crawlers: The Turbo Wildcard from Vampire Survivors
 }
 
 # ID game yang memang non-Steam / delisted tanpa aset library Steam CDN (langsung cari art resmi)
@@ -190,7 +177,7 @@ MANUAL_POSTER_URL_MAP = {
     "56351445659": "https://images.launchbox-app.com/4a8dd5e1-48d5-4343-b4ff-2f6ac56d81b3.jpg",  # Splinter Cell: Blacklist (600x900)
     "56351445663": "https://images.launchbox-app.com/f698c893-0ee3-4c4d-9d4d-205730abb63a.jpg",  # Splinter Cell: Double Agent (PC 3045x4286)
     "57451445645": "https://images.launchbox-app.com/39e6a360-a598-4df9-b5df-bd2307294d3c.png",  # Dynasty Warriors 9 (600x900)
-    "57551445622": "https://images.launchbox-app.com/fdbbe09c-581a-4f92-a295-b6a2180323a8.jpg",  # Ace Combat: Assault Horizon (1503x1766)
+    "57551445622": "https://images.launchbox-app.com/0ce6c2fd-0d25-42a7-9b5f-60b61a704b81.jpg",  # Ace Combat: Assault Horizon EE (1050x1575 2:3 borderless)
     "57751445876": "https://images.launchbox-app.com/r2_d2f93ed6-7689-42dc-8b75-cc501a5bd981.png",  # Splinter Cell 1 (600x900)
     "57851445638": "https://images.launchbox-app.com/d7e62391-fe3c-4336-9971-42ce9c64f4f8.jpg",  # Split/Second (1280x1804)
     "55851647050": "https://images.launchbox-app.com/bc3fb512-1fb8-4d10-8007-51ba5cc8c7c3.jpg",  # Gears of War 4 (720x1080)
@@ -228,7 +215,6 @@ MANUAL_BG_URL_MAP = {
     "53401445675": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400430/ss_f28e98c1aac68d0ba025cf8e327025f906050069.1920x1080.jpg?t=1757478014",  # Capcom FC 2 Power Stone #3
     "53401445702": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42680/ss_9f1fa5b5127f5d079baeed252c9f951d504f5f8d.1920x1080.jpg?t=1788479870",  # CoD MW3 urban combat #0
     # 158 batch verified clean UI-free fanart backgrounds
-    "54801725319": "https://images.launchbox-app.com/69401f12-1746-467b-a466-8a35daf3941e.jpg",  # Assassin's Creed II (1920x1080)
     "57801445813": "https://images.launchbox-app.com/6ad07678-1b53-4782-bdf3-0dc0070dd639.jpg",  # Rainbow Six 3: Raven Shield (1366x768)
     "56351445659": "https://images.launchbox-app.com/f348c06b-303f-47cc-bda5-19052b31395d.jpg",  # Splinter Cell: Blacklist (1920x1080)
     "56351445663": "https://images.launchbox-app.com/r2_e46237cd-ab8f-48d6-9d76-445bc7525636.jpg",  # Splinter Cell: Double Agent (3840x2160)
@@ -240,6 +226,24 @@ MANUAL_BG_URL_MAP = {
     "57851445631": "https://images.launchbox-app.com/r2_6c78e2ce-113f-4659-97c7-c703cfb43dc9.jpg",  # Alan Wake Remastered (3840x2160)
     "58066038045": "https://images.launchbox-app.com/d4823e09-b59b-4477-bd37-732b09e4b369.jpg",  # X-Men Origins: Wolverine (1920x1080)
     "55001637365": "https://images.launchbox-app.com/r2_383dd052-4bb9-458f-8145-89c148093768.png",  # Starship Troopers: Terran Command (1438x810)
+    # 18 target remake verified clean UI-free gameplay / hero backgrounds
+    "53451496897": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1190000/ss_2580e6de172fa14d2530a6ad774d05146017af5a.1920x1080.jpg?t=1797604480",  # Car Mechanic Simulator 2021 #4
+    "54154067313": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1693980/ss_06f8cc8ad27e53078b09df03c5c3fb1c75459960.1920x1080.jpg?t=1777396576",  # Dead Space Remake #1
+    "54416040221": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2050650/ss_0554b945aafc847d55f780f7968de00aafa968a3.1920x1080.jpg?t=1772502922",  # Resident Evil 4 Remake #2
+    "54801725319": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/33230/ss_d3967a58038cc5e59332bb0043ab1ca343112bc6.1920x1080.jpg?t=1794343819",  # Assassin's Creed II #1
+    "55201637325": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/612880/ss_3abc2dfc77f8bb39eb36bf37eef23b1ab021a554.1920x1080.jpg?t=1750784115",  # Wolfenstein II #1
+    "55201637342": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/287290/ss_4977dc5b787f0818b06d1f3589858dce1ad358eb.1920x1080.jpg?t=1769125412",  # RE Revelations 2 #2
+    "55751646991": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1877020/ss_dfd242d7a2fb85e715cbc1a70b0f1b8e5f30f611.1920x1080.jpg?t=1734085250",  # JJK Cursed Clash #3
+    "56561380571": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3265700/baf02b93170c9ca0b0e6b28be34b04a77009213d/library_hero.jpg?t=1776925935",  # Vampire Crawlers hero (clean, zero HUD)
+    "56951647028": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1235140/ss_d8bcb8c72368ec09506d3a60d42ff2a1901e39f7.1920x1080.jpg?t=1797348774",  # Yakuza: Like a Dragon #1
+    "56951647029": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2478970/ss_473d64db7b83d6eaf8d47cadec83dd55bc1e9b5e.1920x1080.jpg?t=1788752575",  # Tomb Raider I-III Remastered #1
+    "57151646996": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/7000/0000001596.1920x1080.jpg?t=1729009388",  # Tomb Raider: Legend #4
+    "57351436002": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1627720/ss_436fc8fb935dbdb2fb3d98e191633264ce5c94ce.1920x1080.jpg?t=1794963244",  # Lies of P #5
+    "57904071649": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2988580/b92821648eddca5730924df55d73f502972bb021/ss_b92821648eddca5730924df55d73f502972bb021.1920x1080.jpg?t=1797249668",  # Yakuza 0 Director's Cut #3
+    "58051445626": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/22300/0000006114.1920x1080.jpg?t=1732208474",  # Fallout 3 #2
+    "58051445635": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2492040/ss_c4fd040c094d08dfe6ade1f140b4e10db4dba466.1920x1080.jpg?t=1796175627",  # Fatal Fury: CotW #3
+    "58066038046": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1091500/ss_b529b0abc43f55fc23fe8058eddb6e37c9629a6a.1920x1080.jpg?t=1794474878",  # Cyberpunk 2077 #2
+    "58066038048": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3489700/ss_1ae903bf4153fa2c2b3ee4381eb355532ba79eab.1920x1080.jpg?t=1776466244",  # Stellar Blade #2
 }
 
 # Teks & Branding Cover
@@ -820,7 +824,7 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, 
         bg_url = MANUAL_BG_URL_MAP[sku]
         fetched = download_image(bg_url, timeout=12)
         if fetched is not None:
-            if "steamstatic.com" in bg_url and "/ss_" in bg_url:
+            if "steamstatic.com" in bg_url and "library_hero" not in bg_url:
                 bg_img = crop_hud_safe_zone(fetched)
                 bg_source = "manual_bg_ss"
             else:
@@ -1272,7 +1276,7 @@ def render_cover(display_title, poster_img, bg_img, save_path):
 
 
 # ==============================================================================
-# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE (KHUSUS 158 TARGET_IDS)
+# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE (KHUSUS 18 TARGET_IDS)
 # ==============================================================================
 def main():
     print(f"Membuka file Excel: {EXCEL_INPUT} ...")
