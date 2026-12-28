@@ -1197,7 +1197,7 @@ def draw_steam_logo(canvas, x, y, size=62):
 
 
 def render_cover(display_title, poster_img, bg_img, save_path):
-    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop (poster rasio 2:3 utuh)."""
+    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop (kotak 480x630 outer / 464x614 inner)."""
     W, H = 1000, 1000
     LEFT_MARGIN = 56
     RIGHT_MARGIN = 950
@@ -1216,14 +1216,18 @@ def render_cover(display_title, poster_img, bg_img, save_path):
     ov_draw.rectangle([0, 0, 295, H], fill=(12, 4, 6, 165))
     canvas = Image.alpha_composite(canvas, overlay)
 
-    # 3. Poster vertikal kiri di dalam slot rasio 2:3 (432x648) + border putih 8px pas tanpa crop teks
-    slot_x, slot_y = LEFT_MARGIN, 214
-    slot_w, slot_h = 432, 648
-    fitted_poster = fit_poster_no_crop(poster_img, slot_w, slot_h)
-    box_w, box_h = fitted_poster.size
-    box_x = slot_x + (slot_w - box_w) // 2
-    box_y = slot_y + (slot_h - box_h) // 2
-    canvas.paste(fitted_poster, (box_x, box_y))
+    # 3. Poster vertikal kiri dalam kotak 480x630 outer / 464x614 inner + border putih 8px
+    box_x, box_y = LEFT_MARGIN, 216
+    box_w, box_h = 480, 630
+    border_w = 8
+    inner_w, inner_h = box_w - 2 * border_w, box_h - 2 * border_w
+    fitted_poster = ImageOps.fit(
+        poster_img.convert("RGB"),
+        (inner_w, inner_h),
+        method=Image.Resampling.LANCZOS,
+        centering=(0.5, 0.5),
+    )
+    canvas.paste(fitted_poster, (box_x + border_w, box_y + border_w))
 
     # 4. Logo D-Pad (kanan atas) & Logo Steam (kiri bawah)
     draw_dpad_logo(canvas, right_x=RIGHT_MARGIN, top_y=69, size=86)
@@ -1232,7 +1236,7 @@ def render_cover(display_title, poster_img, bg_img, save_path):
     draw_steam_logo(canvas, LEFT_MARGIN, logo_y, size=logo_size)
 
     draw = ImageDraw.Draw(canvas)
-    draw.rectangle([box_x, box_y, box_x + box_w, box_y + box_h], outline="white", width=8)
+    draw.rectangle([box_x, box_y, box_x + box_w - 1, box_y + box_h - 1], outline="white", width=border_w)
 
     f_top = load_font(21)
     f_shop = load_font(22)
