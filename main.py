@@ -84,6 +84,8 @@ MANUAL_APPID_MAP = {
     "47551451286": 790820,   # Valkyria Chronicles 4 Complete Edition
     "53401445702": 42680,    # Call of Duty: Modern Warfare 3 (2011)
     "50051431266": 838380,   # DEAD OR ALIVE 6
+    "52701637462": 254700,   # Resident Evil 4 (2005) - bukan 2023 Remake (2050650)
+    "49451456012": 1999770,  # Atelier Ryza 3: Alchemist of the End & the Secret Key (non-DX)
 }
 
 # ID game yang memang non-Steam / delisted tanpa aset library Steam CDN (langsung cari art resmi)
@@ -104,6 +106,58 @@ NON_STEAM_IDS = {
     "43126428522",  # PC Building Simulator 2 - Epic Games
     "51801445707",  # Call of Duty: Modern Warfare 2 Campaign Remastered - Battle.net
     "45101451130",  # FINAL FANTASY I-VI Bundle - pakai artwork resmi bundle
+    "51951494446",  # Silent Hill 2 (2001) - bukan 2024 Remake (2124490)
+}
+
+# ID game yang screenshot Steam-nya penuh menu/UI/teks (prioritaskan library_hero.jpg bersih)
+PREFER_HERO_BG_IDS = {
+    "43826557990",  # Resident Evil 3 (screenshot Steam menyertakan UI menu Resistance)
+    "46051451223",  # PEAK (prompt ROPE/grab di screenshot)
+    "48851662414",  # Final Fantasy XII The Zodiac Age (menu license board di screenshot)
+    "49951451017",  # Daemon X Machina: Titanic Scion (label HUD di screenshot)
+    "52411376904",  # Magical Princess (menu skill di screenshot)
+    "48911396879",  # PRAGMATA (elemen UI LOCKDOWN di screenshot)
+    "46951465971",  # Riders Republic (angka HUD di tepi kanan screenshot)
+    "49511400707",  # Pratfall (pakai official hero art bersih)
+    "52701637462",  # Resident Evil 4 (2005) (pakai official hero art bersih)
+    "49451456012",  # Atelier Ryza 3 (non-DX) (pakai official hero art bersih)
+}
+
+# Override URL manual bila ada poster / background tertentu yang perlu diganti presisi
+# (terverifikasi dari LaunchBox GamesDB & GOG agar bebas banner rusak / UI / crop)
+MANUAL_POSTER_URL_MAP = {
+    "46951465968": "https://images.launchbox-app.com/r2_0077e2ce-f5c3-49ec-875f-3a17c3d24d38.png",  # Splinter Cell: Chaos Theory (600x900)
+    "48901465643": "https://images.gog-statics.com/1b67909a6d5f2079d05fbef50be6618d796acc85b4686bc456fadb2e716038ad.jpg",  # TimeShift (GOG clean)
+    "48901465648": "https://images.launchbox-app.com/d886e699-6e49-42ff-bda9-75073d129647.png",  # Prince of Persia: The Sands of Time (600x900)
+    "50451642403": "https://images.launchbox-app.com/9510fbe4-7eb1-4f03-ae55-0e98cf6cd4f5.jpg",  # Tom Clancy's EndWar (PC)
+    "46451465832": "https://images.launchbox-app.com/506eb11d-ac50-425d-8baa-fff6c9a5eb05.png",  # Ghost Recon: Future Soldier (600x900)
+    "51951494446": "https://images.launchbox-app.com/c4007fff-9166-4389-83b6-e338c2278a29.jpg",  # Silent Hill 2 (2001)
+    "43126428522": "https://images.launchbox-app.com/2c221942-26c8-4f57-a4f0-12cbb0e38b65.jpg",  # PC Building Simulator 2 (1200x1600)
+    "45851451218": "https://images.launchbox-app.com/2da774ab-523b-4b1b-aa9d-a6cbcd2be311.jpg",  # Ghost Recon Advanced Warfighter (PC)
+    "48751465909": "https://images.launchbox-app.com/6e2310ad-e78b-418c-82c2-569f2c76a5f4.png",  # Spider-Man: Shattered Dimensions (600x900)
+    "48351456019": "https://images.launchbox-app.com/bfd7fcfd-2a3b-4b08-8555-6bd346d34f1d.jpg",  # Medal of Honor: Warfighter (PC)
+    "49751465912": "https://images.launchbox-app.com/33f9e5ea-06b6-4dc0-9fbb-d84080372017.jpg",  # Need for Speed: Carbon
+    "41926428506": "https://images.launchbox-app.com/bb59e9da-3d96-4ba4-8567-9b40c31c47f3.jpg",  # Syndicate (2012, PC)
+    "48851662338": "https://images.launchbox-app.com/49348ba9-029d-4351-863b-9b6ad39cae80.jpg",  # Halo Wars 2 (1440x2160)
+    "48751465856": "https://images.launchbox-app.com/de7c7b0d-3647-48e4-aabf-6c174ec5f82e.jpg",  # KINGDOM HEARTS Melody of Memory (1440x2160)
+}
+MANUAL_BG_URL_MAP = {
+    "46951465968": "https://images.launchbox-app.com/615a05a8-3836-4e80-bf82-0bca283899d7.jpg",  # Splinter Cell: Chaos Theory (1920x1080)
+    "48901465643": "https://images.launchbox-app.com/53f98784-4cc3-41bb-b397-f74a77a7ccdd.jpg",  # TimeShift (1366x768)
+    "48901465648": "https://images.launchbox-app.com/e4234795-af27-4612-a689-d9117f2e8fce.jpg",  # Prince of Persia: The Sands of Time (1920x1080)
+    "50451642403": "https://images.launchbox-app.com/r2_40697782-2f37-4665-b222-db798ec98153.jpg",  # Tom Clancy's EndWar (1920x1280)
+    "46451465832": "https://images.launchbox-app.com/31fbda89-37b7-4c13-9ca2-0ad192b0201f.jpg",  # Ghost Recon: Future Soldier (1920x1080)
+    "51951494446": "https://images.launchbox-app.com/713b1f3c-950b-47c7-b7ba-8ac1122b0c0c.jpg",  # Silent Hill 2 (2001, 1920x1080)
+    "45851451218": "https://images.launchbox-app.com/5038dbd3-6728-4583-8c91-f41f2a6e9bdd.jpg",  # Ghost Recon Advanced Warfighter (1920x1080)
+    "48751465909": "https://images.launchbox-app.com/a18dd06a-be6b-4d8b-9f48-c576cc811c68.jpg",  # Spider-Man: Shattered Dimensions (1920x1080)
+    "48351456019": "https://images.launchbox-app.com/856cb270-2cce-40a9-9266-71e8eecf97eb.jpg",  # Medal of Honor: Warfighter (1920x1080)
+    "51801445707": "https://images.launchbox-app.com/e900c08f-6bab-41e2-b4ca-cb35521a0248.jpg",  # Call of Duty: MW2 Remastered (1920x1080)
+    "50701445604": "https://images.launchbox-app.com/0fceaeb9-6c0f-4ad3-93eb-084dff6d53e2.jpg",  # Spider-Man: Web of Shadows (1920x1080)
+    "49751465912": "https://images.launchbox-app.com/34f476e3-6d25-4aa8-b777-1171d54465dc.jpg",  # Need for Speed: Carbon (1920x1080)
+    "41926428506": "https://images.launchbox-app.com/r2_eebcf7b1-58b2-48c3-b97d-4d8b977592a4.jpg",  # Syndicate (2012, 1920x1080)
+    "48851662338": "https://images.launchbox-app.com/r2_25e00268-3160-4bad-b18a-112ee387d798.jpg",  # Halo Wars 2 (3556x2000)
+    "48751465856": "https://images.launchbox-app.com/bcc67c5b-16b6-4b6c-b2d1-22c9c5b733e8.jpg",  # KINGDOM HEARTS Melody of Memory (1920x1080)
+    "45101451130": "https://images.launchbox-app.com/11f31490-2a6f-4424-b179-a2c535636fdb.jpg",  # FINAL FANTASY I-VI Bundle (clean pixel art fanart)
 }
 
 # Teks & Branding Cover
@@ -354,29 +408,45 @@ def score_clean_gameplay(img):
     edges = gx + gy
     center_edge = float(np.mean(edges[45:135, 64:256])) + 1e-5
 
-    # Check 4 HUD corner zones + bottom subtitle zone
+    # Check 4 HUD corner zones + top header / bottom subtitle / side panel zones
     tl = float(np.mean(edges[0:38, 0:82]))
     tr = float(np.mean(edges[0:38, 238:320]))
     bl = float(np.mean(edges[136:180, 0:82]))
     br = float(np.mean(edges[136:180, 238:320]))
-    sub_zone = float(np.mean(edges[138:176, 80:240]))
+    top_zone = float(np.mean(edges[0:34, 60:260]))
+    sub_zone = float(np.mean(edges[138:176, 60:260]))
+    left_panel = float(np.mean(edges[28:152, 0:46]))
+    right_panel = float(np.mean(edges[28:152, 274:320]))
 
     # Ratio of edge density in HUD zones compared to center (high = likely UI/text)
     corner_ratio = (tl + tr + bl + br) / (4.0 * center_edge)
     sub_ratio = sub_zone / center_edge
-    score -= max(0.0, corner_ratio - 0.95) * 28.0
-    score -= max(0.0, sub_ratio - 1.05) * 32.0
+    top_ratio = top_zone / center_edge
+    side_ratio = max(left_panel, right_panel) / center_edge
+    score -= max(0.0, corner_ratio - 0.88) * 34.0
+    score -= max(0.0, sub_ratio - 0.98) * 38.0
+    score -= max(0.0, top_ratio - 1.00) * 24.0
+    score -= max(0.0, side_ratio - 1.08) * 22.0
 
-    # Detect ultra-bright white text pixels in bottom/top strips (subtitles / menu bars)
-    bottom_white = float(np.mean(gray[140:176, 60:260] > 230))
-    top_white = float(np.mean(gray[0:32, 0:320] > 230))
-    score -= (bottom_white + top_white) * 90.0
+    # Detect ultra-bright white text pixels in bottom/top/side strips (subtitles / menu bars / HUD numbers)
+    bottom_white = float(np.mean(gray[140:176, 40:280] > 225))
+    top_white = float(np.mean(gray[0:34, 0:320] > 225))
+    side_white = float(np.mean(gray[34:140, 0:40] > 225)) + float(np.mean(gray[34:140, 280:320] > 225))
+    score -= (bottom_white + top_white) * 120.0
+    score -= side_white * 60.0
 
-    # Detect flat solid UI panels (very low local variance + sharp borders)
+    # Detect flat solid UI panels or saturated HUD badges in corners
     sat = np.max(arr, axis=2) - np.min(arr, axis=2)
     corner_sat = float(np.mean(sat[138:178, 0:90])) + float(np.mean(sat[0:36, 230:320]))
-    if corner_sat > 140:
-        score -= 10.0
+    if corner_sat > 125:
+        score -= 14.0
+
+    # Detect dark opaque UI panel bars at top/bottom/sides (low std & dark luma vs brighter center)
+    center_luma = float(np.mean(gray[45:135, 64:256]))
+    top_bar = float(np.std(gray[0:22, 20:300])) < 14.0 and float(np.mean(gray[0:22, 20:300])) < center_luma * 0.55
+    bot_bar = float(np.std(gray[158:180, 20:300])) < 14.0 and float(np.mean(gray[158:180, 20:300])) < center_luma * 0.55
+    if top_bar or bot_bar:
+        score -= 18.0
 
     return score
 
@@ -441,7 +511,7 @@ def extract_inner_poster(old_cov):
 
 
 # ==============================================================================
-# 4. PENGAMBILAN GAMBAR (AKURAT, BEBAS UI, POSTER 3:4 UTUH TANPA CROP TEKS)
+# 4. PENGAMBILAN GAMBAR (AKURAT, BEBAS UI, POSTER 2:3 UTUH TANPA CROP TEKS)
 # ==============================================================================
 def download_image(url, timeout=10, mode="RGB"):
     if not url:
@@ -524,9 +594,9 @@ def find_steam_appid(search_queries, sku=None):
     return best_id
 
 
-def compose_hero_logo_poster(hero_img, logo_img, target_w=600, target_h=800):
+def compose_hero_logo_poster(hero_img, logo_img, target_w=600, target_h=900):
     """
-    Membuat poster vertikal 3:4 dari library_hero.jpg + logo.png transparan Steam
+    Membuat poster vertikal 2:3 dari library_hero.jpg + logo.png transparan Steam
     jika poster vertikal resmi tidak tersedia.
     """
     poster = ImageOps.fit(hero_img.convert("RGB"), (target_w, target_h), method=Image.Resampling.LANCZOS)
@@ -658,6 +728,21 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, 
     poster_source = "none"
     bg_source = "none"
 
+    if sku in MANUAL_POSTER_URL_MAP:
+        fetched = download_image(MANUAL_POSTER_URL_MAP[sku], timeout=12)
+        if fetched is not None:
+            poster_img = trim_letterbox(fetched)
+            poster_source = "manual_poster"
+
+    if sku in MANUAL_BG_URL_MAP:
+        fetched = download_image(MANUAL_BG_URL_MAP[sku], timeout=12)
+        if fetched is not None:
+            bg_img = trim_letterbox(fetched)
+            bg_source = "manual_bg"
+
+    if poster_img is not None and bg_img is not None:
+        return poster_img, bg_img, MANUAL_APPID_MAP.get(sku), poster_source, bg_source
+
     app_id = find_steam_appid(search_queries, sku=sku)
     hero_img = None
     logo_img = None
@@ -665,43 +750,44 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, 
     if app_id:
         browse_posters, browse_heroes, browse_logos = get_steam_browse_assets(app_id)
 
-        # 1. Poster vertikal resmi Steam (utamakan 3:4 600x800 bila ada, lalu hashed capsule_2x / 600x900)
-        poster_candidates = [
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x800_2x.jpg",
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x800.jpg",
-            *browse_posters,
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900_2x.jpg",
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900.jpg",
-            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900_2x.jpg",
-            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900.jpg",
-        ]
-        for p_url in poster_candidates:
-            fetched = download_image(p_url)
-            if fetched is not None:
-                poster_img = fetched
-                poster_source = f"steam_poster({app_id})"
-                break
+        # 1. Poster vertikal resmi 2:3 Steam (library_600x900_2x.jpg / library_600x900.jpg / hashed capsule_2x)
+        if poster_img is None:
+            poster_candidates = [
+                *browse_posters,
+                f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900_2x.jpg",
+                f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900.jpg",
+                f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900_2x.jpg",
+                f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900.jpg",
+            ]
+            for p_url in poster_candidates:
+                fetched = download_image(p_url)
+                if fetched is not None:
+                    poster_img = fetched
+                    poster_source = f"steam_poster({app_id})"
+                    break
 
         # Ambil hero & logo (berguna untuk fallback poster maupun fallback bg bersih tanpa UI)
-        for h_url in [
-            *browse_heroes,
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_hero.jpg",
-            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_hero.jpg",
-        ]:
-            hero_img = download_image(h_url)
-            if hero_img is not None:
-                break
-        for l_url in [
-            *browse_logos,
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/logo.png",
-            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/logo.png",
-        ]:
-            logo_img = download_image(l_url, mode="RGBA")
-            if logo_img is not None:
-                break
+        if (poster_img is None) or (bg_img is None):
+            for h_url in [
+                *browse_heroes,
+                f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_hero.jpg",
+                f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_hero.jpg",
+            ]:
+                hero_img = download_image(h_url)
+                if hero_img is not None:
+                    break
+        if poster_img is None:
+            for l_url in [
+                *browse_logos,
+                f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/logo.png",
+                f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/logo.png",
+            ]:
+                logo_img = download_image(l_url, mode="RGBA")
+                if logo_img is not None:
+                    break
 
         if poster_img is None and hero_img is not None and logo_img is not None:
-            poster_img = compose_hero_logo_poster(hero_img, logo_img, 600, 800)
+            poster_img = compose_hero_logo_poster(hero_img, logo_img, 600, 900)
             poster_source = f"steam_hero_logo({app_id})"
 
         # Game manajemen/strategi/olahraga sering punya screenshot penuh menu/tabel UI
@@ -709,50 +795,51 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, 
             "football manager", "ara history", "humankind", "europa universalis",
             "star trek infinite", "pc building simulator", "madden", "schedule i",
         )
-        is_ui_heavy = any(k in display_title.lower() for k in ui_heavy_keywords)
+        is_ui_heavy = (sku in PREFER_HERO_BG_IDS) or any(k in display_title.lower() for k in ui_heavy_keywords)
 
         # 2. Background: Seleksi kandidat screenshot gameplay Steam terbersih + HUD safe-zone crop
-        best_ss = None
-        best_ss_score = -999.0
-        try:
-            detail_url = f"https://store.steampowered.com/api/appdetails?appids={app_id}"
-            d_resp = requests.get(detail_url, headers=HEADERS, timeout=10).json()
-            app_data = d_resp.get(str(app_id), {}).get("data", {})
-            ss_list = app_data.get("screenshots", [])
-            if ss_list and not (is_ui_heavy and hero_img is not None):
-                # Sample up to 8 diverse screenshots (skip index 0 which often has title card)
-                sample = ss_list[1:9] if len(ss_list) > 2 else ss_list[:8]
-                for ss in sample:
-                    cand = download_image(ss.get("path_full"), timeout=8)
-                    if cand is None:
-                        continue
-                    cropped = crop_hud_safe_zone(cand)
-                    sc = score_clean_gameplay(cropped)
-                    if sc > best_ss_score:
-                        best_ss_score = sc
-                        best_ss = cropped
+        if bg_img is None:
+            best_ss = None
+            best_ss_score = -999.0
+            try:
+                detail_url = f"https://store.steampowered.com/api/appdetails?appids={app_id}"
+                d_resp = requests.get(detail_url, headers=HEADERS, timeout=10).json()
+                app_data = d_resp.get(str(app_id), {}).get("data", {})
+                ss_list = app_data.get("screenshots", [])
+                if ss_list and not (is_ui_heavy and hero_img is not None):
+                    # Sample up to 8 diverse screenshots (skip index 0 which often has title card)
+                    sample = ss_list[1:9] if len(ss_list) > 2 else ss_list[:8]
+                    for ss in sample:
+                        cand = download_image(ss.get("path_full"), timeout=8)
+                        if cand is None:
+                            continue
+                        cropped = crop_hud_safe_zone(cand)
+                        sc = score_clean_gameplay(cropped)
+                        if sc > best_ss_score:
+                            best_ss_score = sc
+                            best_ss = cropped
 
-            if is_ui_heavy and hero_img is not None:
-                bg_img = trim_letterbox(hero_img)
-                bg_source = f"steam_hero_ui_safe({app_id})"
-            elif best_ss is not None and best_ss_score >= 60.0:
-                bg_img = best_ss
-                bg_source = f"steam_ss_clean({app_id}, sc={best_ss_score:.1f})"
-            elif hero_img is not None:
-                bg_img = trim_letterbox(hero_img)
-                bg_source = f"steam_hero({app_id})"
-            elif best_ss is not None:
-                bg_img = best_ss
-                bg_source = f"steam_ss_fallback({app_id}, sc={best_ss_score:.1f})"
-            elif app_data.get("background_raw"):
-                bg_raw = download_image(app_data["background_raw"])
-                if bg_raw is not None:
-                    bg_img = trim_letterbox(bg_raw)
-                    bg_source = f"steam_bg_raw({app_id})"
-        except Exception:
-            if hero_img is not None:
-                bg_img = trim_letterbox(hero_img)
-                bg_source = f"steam_hero_err({app_id})"
+                if is_ui_heavy and hero_img is not None:
+                    bg_img = trim_letterbox(hero_img)
+                    bg_source = f"steam_hero_ui_safe({app_id})"
+                elif best_ss is not None and best_ss_score >= 68.0:
+                    bg_img = best_ss
+                    bg_source = f"steam_ss_clean({app_id}, sc={best_ss_score:.1f})"
+                elif hero_img is not None:
+                    bg_img = trim_letterbox(hero_img)
+                    bg_source = f"steam_hero({app_id})"
+                elif best_ss is not None:
+                    bg_img = best_ss
+                    bg_source = f"steam_ss_fallback({app_id}, sc={best_ss_score:.1f})"
+                elif app_data.get("background_raw"):
+                    bg_raw = download_image(app_data["background_raw"])
+                    if bg_raw is not None:
+                        bg_img = trim_letterbox(bg_raw)
+                        bg_source = f"steam_bg_raw({app_id})"
+            except Exception:
+                if hero_img is not None:
+                    bg_img = trim_letterbox(hero_img)
+                    bg_source = f"steam_hero_err({app_id})"
 
     # C. Fallback Poster non-Steam: DuckDuckGo official vertical box art / cover art
     base_q = search_queries[0] if search_queries else display_title
@@ -866,7 +953,7 @@ def get_dominant_color(img):
 
 def fit_poster_no_crop(poster_img, max_w, max_h):
     """
-    Memasukkan poster ke dalam slot rasio 3:4 (max_w x max_h) tanpa memotong teks nama game
+    Memasukkan poster ke dalam slot rasio 2:3 (max_w x max_h) tanpa memotong teks nama game
     dan tanpa sidebar abu-abu di dalam border putih:
     - Poster di-scale proporsional hingga pas di dalam max_w x max_h (100% utuh).
     - Border putih membungkus pas tepat di sekeliling poster.
@@ -1019,7 +1106,7 @@ def draw_steam_logo(canvas, x, y, size=62):
 
 
 def render_cover(display_title, poster_img, bg_img, save_path):
-    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop (poster rasio 3:4 utuh)."""
+    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop (poster rasio 2:3 utuh)."""
     W, H = 1000, 1000
     LEFT_MARGIN = 56
     RIGHT_MARGIN = 950
@@ -1038,9 +1125,9 @@ def render_cover(display_title, poster_img, bg_img, save_path):
     ov_draw.rectangle([0, 0, 295, H], fill=(12, 4, 6, 165))
     canvas = Image.alpha_composite(canvas, overlay)
 
-    # 3. Poster vertikal kiri di dalam slot rasio 3:4 (474x632) + border putih 8px pas tanpa crop teks
+    # 3. Poster vertikal kiri di dalam slot rasio 2:3 (432x648) + border putih 8px pas tanpa crop teks
     slot_x, slot_y = LEFT_MARGIN, 214
-    slot_w, slot_h = 474, 632
+    slot_w, slot_h = 432, 648
     fitted_poster = fit_poster_no_crop(poster_img, slot_w, slot_h)
     box_w, box_h = fitted_poster.size
     box_x = slot_x + (slot_w - box_w) // 2
