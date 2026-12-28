@@ -1,6 +1,7 @@
 import os
 import io
 import re
+import json
 import math
 import time
 import random
@@ -8,12 +9,16 @@ import zipfile
 import textwrap
 import openpyxl
 import requests
-from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageEnhance
+import numpy as np
+from PIL import Image, ImageDraw, ImageFont, ImageOps, ImageEnhance, ImageFilter
 
 try:
-    from duckduckgo_search import DDGS
+    from ddgs import DDGS
 except ImportError:
-    DDGS = None
+    try:
+        from duckduckgo_search import DDGS
+    except ImportError:
+        DDGS = None
 
 # ==============================================================================
 # KONFIGURASI UTAMA
@@ -22,13 +27,84 @@ EXCEL_INPUT = "mass_update_media_info_380848301_20261214174504.xlsx"
 EXCEL_OUTPUT = "mass_update_media_SIAP_UPLOAD.xlsx"
 OUTPUT_DIR = "output_covers"
 
-BASE_URL = "https://raw.githubusercontent.com/Ridermcds/jgsproduct/main/output_covers"
+BASE_URL = "https://raw.githubusercontent.com/XLXLVIILX/jgsproduct/main/output_covers"
 
-# Set angka (misal 5) untuk tes dulu; ganti ke None untuk jalankan semua 1.155 game
-TEST_LIMIT = None
+# Set angka (misal 5) untuk tes dulu; gunakan 9999 untuk memproses seluruh TARGET_IDS
+TEST_LIMIT = 9999
 
 # Set True jika ingin menimpa gambar lama di output_covers; False untuk auto-resume
-OVERWRITE_EXISTING = False
+OVERWRITE_EXISTING = True
+
+# Hanya 105 ID target berikut yang akan di-remake & di-update link Foto Sampul-nya di Excel output
+TARGET_IDS = {
+    "29743597117", "41826533533", "41926428506", "42426423491", "42826433480",
+    "42926423497", "43126428522", "43326423487", "43826557990", "44226423549",
+    "44226533510", "44601450990", "45008231443", "45101451130", "45406625234",
+    "45456266877", "45701450994", "45751451276", "45801524198", "45851451218",
+    "46051451223", "46451451267", "46451465832", "46451465836", "46551451211",
+    "46551465873", "46951465957", "46951465968", "46951465971", "47151451182",
+    "47451451274", "47551451286", "47851456091", "47851465935", "47951465822",
+    "48351456019", "48351456097", "48351465892", "48354096644", "48401667065",
+    "48601667085", "48611405393", "48751456110", "48751465856", "48751465909",
+    "48851456121", "48851662338", "48851662414", "48901465643", "48901465648",
+    "48901465662", "48911396879", "49101937853", "49451456012", "49451465955",
+    "49451465961", "49451465973", "49511400628", "49511400701", "49511400707",
+    "49601465682", "49751465912", "49751465937", "49951451017", "49951451088",
+    "50001647093", "50051431266", "50051436103", "50151436105", "50151445931",
+    "50207179505", "50251500968", "50351431103", "50351431120", "50351431127",
+    "50451431040", "50451445816", "50451642403", "50451642479", "50701445604",
+    "50851656242", "50851656244", "50951656254", "51054048395", "51151642427",
+    "51251431022", "51551431102", "51801445707", "51851431094", "51901445616",
+    "51901445686", "51951494446", "52001445592", "52161374359", "52251430981",
+    "52411376904", "52451431014", "52501445692", "52701637462", "52751656192",
+    "53001445658", "53001637369", "53151496802", "53401445675", "53401445702",
+}
+
+# Mapping manual AppID Steam yang terverifikasi (untuk game delisted / ambigu / remake)
+MANUAL_APPID_MAP = {
+    "53001637369": 1904540,  # Football Manager 2023 (delisted)
+    "52451431014": 1100600,  # Football Manager 2020 (delisted)
+    "51901445616": 1263850,  # Football Manager 2021 (delisted)
+    "42826433480": 872790,   # Football Manager 2019 (delisted)
+    "52751656192": 7940,     # Call of Duty 4: Modern Warfare
+    "50851656244": 209100,   # Resident Evil: Operation Raccoon City (delisted)
+    "48851456121": 928600,   # F1 2019 (delisted)
+    "41826533533": 1080110,  # F1 2020 (delisted)
+    "45751451276": 1659040,  # HITMAN 3 / World of Assassination
+    "43826557990": 952060,   # Resident Evil 3 (2020 Remake)
+    "49101937853": 2461850,  # Senua's Saga: Hellblade II
+    "47851465935": 1451810,  # LEGO 2K Drive
+    "49601465682": 2552430,  # KINGDOM HEARTS -HD 1.5+2.5 ReMIX-
+    "44226423549": 1942660,  # WWE 2K23 (delisted)
+    "51851431094": 2021880,  # Ara: History Untold
+    "50151436105": 393080,   # Call of Duty: Modern Warfare Remastered
+    "43326423487": 1850570,  # Death Stranding Director's Cut
+    "50207179505": 2643390,  # Star Trek: Voyager - Across the Unknown
+    "48354096644": 2799860,  # INAZUMA ELEVEN: Victory Road
+    "47551451286": 790820,   # Valkyria Chronicles 4 Complete Edition
+    "53401445702": 42680,    # Call of Duty: Modern Warfare 3 (2011)
+    "50051431266": 838380,   # DEAD OR ALIVE 6
+}
+
+# ID game yang memang non-Steam / delisted tanpa aset library Steam CDN (langsung cari art resmi)
+NON_STEAM_IDS = {
+    "41926428506",  # Syndicate (2012) - EA Origin
+    "52001445592",  # Forza Motorsport 7 - Microsoft Store
+    "51251431022",  # Madden NFL 20 - EA App
+    "51151642427",  # Driver San Francisco - delisted without library assets
+    "50701445604",  # Spider-Man: Web of Shadows - non-Steam
+    "49751465937",  # The Amazing Spider-Man - delisted without library assets
+    "49751465912",  # Need for Speed Carbon - non-Steam
+    "48851662338",  # Halo Wars 2 - Microsoft Store
+    "48751465909",  # Spider-Man: Shattered Dimensions - non-Steam
+    "48751465856",  # KINGDOM HEARTS Melody of Memory - Epic Games
+    "48351456019",  # Medal of Honor Warfighter - EA App
+    "45851451218",  # Tom Clancy's Ghost Recon Advanced Warfighter - non-Steam
+    "45701450994",  # Ninja Blade - delisted without library assets
+    "43126428522",  # PC Building Simulator 2 - Epic Games
+    "51801445707",  # Call of Duty: Modern Warfare 2 Campaign Remastered - Battle.net
+    "45101451130",  # FINAL FANTASY I-VI Bundle - pakai artwork resmi bundle
+}
 
 # Teks & Branding Cover
 SUBTITLE_TEXT = "MASUK LIBRARY"
@@ -90,10 +166,24 @@ EDITION_PATTERN = re.compile(
     r"director'?s\s+cut|enhanced\s+edition|definitive\s+edition|remastered|"
     r"complete\s+edition|ultimate\s+edition|deluxe\s+edition|gold\s+edition|"
     r"special\s+edition|anniversary\s+edition|history\s+edition|digital\s+deluxe|"
-    r"game\s+of\s+the\s+year|goty|hd\s+remaster|hd\s+collection|collection"
+    r"game\s+of\s+the\s+year|goty|hd\s+remaster|hd\s+collection|remake"
     r")\b",
     flags=re.IGNORECASE,
 )
+
+BANNED_STEAM_WORDS = {
+    "soundtrack", "ost", "demo", "dlc", "season pass", "artbook", "wallpaper",
+    "playtest", "beta", "prologue", "server", "editor", "in-game editor", "sdk",
+    "sound test", "telemetry", "touch", "weapon stash", "deluxe pack",
+    "untold scenarios", "expansion", "upgrade", "costume", "skin", "music",
+}
+
+
+def norm_title(s):
+    s = str(s).lower()
+    s = re.sub(r"[™®©:;\-–—'\"’‘.,!?()+/&]", " ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 
 def bersihkan_judul(raw_title):
@@ -115,7 +205,7 @@ def bersihkan_judul(raw_title):
     if base:
         queries.append(base)
 
-    # Fallback 1: hapus embel-embel edisi (misal "Yakuza 0 Director's Cut" -> "Yakuza 0")
+    # Fallback 1: hapus embel-embel edisi
     no_edition = EDITION_PATTERN.sub("", base)
     no_edition = re.sub(r"[:\-–—]+\s*$", "", no_edition)
     no_edition = re.sub(r"\s+", " ", no_edition).strip()
@@ -133,79 +223,54 @@ def bersihkan_judul(raw_title):
 
 
 # ==============================================================================
-# 3. AUTO-TRIM LETTERBOX & AUTO-CROP POSTER LAMA
+# 3. AUTO-TRIM LETTERBOX, HUD SAFE-ZONE CROP & CLEAN GAMEPLAY SCORING
 # ==============================================================================
 def trim_letterbox(img, std_thresh=11.0, diff_thresh=20.0, max_crop_ratio=0.38):
-    """
-    Memotong otomatis bar abu-abu/hitam/putih (letterbox padding) pada sisi
-    atas/bawah/kiri/kanan gambar sebelum di-fit ke 1000x1000.
-    """
+    """Memotong otomatis bar abu-abu/hitam/putih (letterbox padding) pada sisi luar gambar."""
     rgb = img.convert("RGB")
     w, h = rgb.size
     scale = min(1.0, 300.0 / max(w, h))
     sw, sh = max(1, int(w * scale)), max(1, int(h * scale))
     small = rgb.resize((sw, sh), Image.Resampling.BILINEAR)
-    px = small.load()
+    arr = np.asarray(small, dtype=np.float32)
 
-    def row_stats(y):
-        rs = [px[x, y][0] for x in range(sw)]
-        gs = [px[x, y][1] for x in range(sw)]
-        bs = [px[x, y][2] for x in range(sw)]
-        mr, mg, mb = sum(rs) / sw, sum(gs) / sw, sum(bs) / sw
-        vr = sum((v - mr) ** 2 for v in rs) / sw
-        vg = sum((v - mg) ** 2 for v in gs) / sw
-        vb = sum((v - mb) ** 2 for v in bs) / sw
-        return (mr, mg, mb), max(vr ** 0.5, vg ** 0.5, vb ** 0.5)
-
-    def col_stats(x):
-        rs = [px[x, y][0] for y in range(sh)]
-        gs = [px[x, y][1] for y in range(sh)]
-        bs = [px[x, y][2] for y in range(sh)]
-        mr, mg, mb = sum(rs) / sh, sum(gs) / sh, sum(bs) / sh
-        vr = sum((v - mr) ** 2 for v in rs) / sh
-        vg = sum((v - mg) ** 2 for v in gs) / sh
-        vb = sum((v - mb) ** 2 for v in bs) / sh
-        return (mr, mg, mb), max(vr ** 0.5, vg ** 0.5, vb ** 0.5)
-
-    def color_dist(c1, c2):
-        return max(abs(c1[0] - c2[0]), abs(c1[1] - c2[1]), abs(c1[2] - c2[2]))
+    def is_uniform(line, ref):
+        std = float(np.max(np.std(line, axis=0)))
+        diff = float(np.max(np.abs(np.mean(line, axis=0) - ref)))
+        return std < std_thresh and diff < diff_thresh
 
     top = 0
-    ref_top, st_top = row_stats(0)
-    if st_top < std_thresh:
+    ref_top = np.mean(arr[0, :, :], axis=0)
+    if float(np.max(np.std(arr[0, :, :], axis=0))) < std_thresh:
         for y in range(int(sh * max_crop_ratio)):
-            m, st = row_stats(y)
-            if st < std_thresh and color_dist(m, ref_top) < diff_thresh:
+            if is_uniform(arr[y, :, :], ref_top):
                 top = y + 1
             else:
                 break
 
     bottom = sh
-    ref_bot, st_bot = row_stats(sh - 1)
-    if st_bot < std_thresh:
+    ref_bot = np.mean(arr[-1, :, :], axis=0)
+    if float(np.max(np.std(arr[-1, :, :], axis=0))) < std_thresh:
         for y in range(sh - 1, int(sh * (1.0 - max_crop_ratio)), -1):
-            m, st = row_stats(y)
-            if st < std_thresh and color_dist(m, ref_bot) < diff_thresh:
+            if is_uniform(arr[y, :, :], ref_bot):
                 bottom = y
             else:
                 break
 
     left = 0
-    ref_left, st_left = col_stats(0)
-    if st_left < std_thresh:
+    ref_left = np.mean(arr[:, 0, :], axis=0)
+    if float(np.max(np.std(arr[:, 0, :], axis=0))) < std_thresh:
         for x in range(int(sw * max_crop_ratio)):
-            m, st = col_stats(x)
-            if st < std_thresh and color_dist(m, ref_left) < diff_thresh:
+            if is_uniform(arr[:, x, :], ref_left):
                 left = x + 1
             else:
                 break
 
     right = sw
-    ref_right, st_right = col_stats(sw - 1)
-    if st_right < std_thresh:
+    ref_right = np.mean(arr[:, -1, :], axis=0)
+    if float(np.max(np.std(arr[:, -1, :], axis=0))) < std_thresh:
         for x in range(sw - 1, int(sw * (1.0 - max_crop_ratio)), -1):
-            m, st = col_stats(x)
-            if st < std_thresh and color_dist(m, ref_right) < diff_thresh:
+            if is_uniform(arr[:, x, :], ref_right):
                 right = x
             else:
                 break
@@ -220,8 +285,103 @@ def trim_letterbox(img, std_thresh=11.0, diff_thresh=20.0, max_crop_ratio=0.38):
     return rgb.crop((c_left, c_top, c_right, c_bottom))
 
 
+def crop_hud_safe_zone(img, top_pct=0.11, bottom_pct=0.14, left_pct=0.08, right_pct=0.08):
+    """
+    Memotong area pinggir tempat HUD / minimap / health bar / subtitle biasanya berada.
+    Hanya diterapkan pada background gameplay screenshot (bukan poster vertikal).
+    """
+    rgb = trim_letterbox(img)
+    w, h = rgb.size
+    if w < 400 or h < 250:
+        return rgb
+    x1 = int(w * left_pct)
+    y1 = int(h * top_pct)
+    x2 = int(w * (1.0 - right_pct))
+    y2 = int(h * (1.0 - bottom_pct))
+    if x2 - x1 < 300 or y2 - y1 < 200:
+        return rgb
+    return rgb.crop((x1, y1, x2, y2))
+
+
+def score_clean_gameplay(img):
+    """
+    Memberi skor kualitas screenshot untuk background (semakin tinggi = semakin bersih dari UI/HUD).
+    Menghukum:
+    - Frame terlalu gelap (loading screen / logo di layar hitam) atau terlalu putih
+    - Banyak teks/edge tajam horizontal di area subtitle (bawah) & header (atas)
+    - Kotak kontras tinggi/terang di 4 sudut (minimap, health bar, skor)
+    - Saturasi berlebih / menu kotak solid
+    """
+    rgb = img.convert("RGB")
+    w, h = rgb.size
+    small = rgb.resize((320, 180), Image.Resampling.BILINEAR)
+    arr = np.asarray(small, dtype=np.float32)
+    gray = 0.299 * arr[:, :, 0] + 0.587 * arr[:, :, 1] + 0.114 * arr[:, :, 2]
+
+    mean_luma = float(np.mean(gray))
+    std_luma = float(np.std(gray))
+
+    # Reject / heavy penalty for black loading screens or white title cards
+    score = 0.0
+    if mean_luma < 22 or mean_luma > 225:
+        score -= 100.0
+    elif 45 <= mean_luma <= 155:
+        score += 20.0
+    else:
+        score += 8.0
+
+    # Good cinematic dynamic range
+    score += min(25.0, std_luma * 0.45)
+
+    # Prefer widescreen landscape images
+    ratio = w / max(1, h)
+    if 1.5 <= ratio <= 2.1:
+        score += 18.0
+    elif 1.25 <= ratio <= 2.5:
+        score += 8.0
+    else:
+        score -= 25.0
+
+    # High resolution bonus
+    if w >= 1280:
+        score += 12.0
+    elif w >= 900:
+        score += 6.0
+
+    # Edge / gradient energy map (UI text & HUD boxes create sharp high-contrast edges)
+    gx = np.abs(np.diff(gray, axis=1, prepend=gray[:, :1]))
+    gy = np.abs(np.diff(gray, axis=0, prepend=gray[:1, :]))
+    edges = gx + gy
+    center_edge = float(np.mean(edges[45:135, 64:256])) + 1e-5
+
+    # Check 4 HUD corner zones + bottom subtitle zone
+    tl = float(np.mean(edges[0:38, 0:82]))
+    tr = float(np.mean(edges[0:38, 238:320]))
+    bl = float(np.mean(edges[136:180, 0:82]))
+    br = float(np.mean(edges[136:180, 238:320]))
+    sub_zone = float(np.mean(edges[138:176, 80:240]))
+
+    # Ratio of edge density in HUD zones compared to center (high = likely UI/text)
+    corner_ratio = (tl + tr + bl + br) / (4.0 * center_edge)
+    sub_ratio = sub_zone / center_edge
+    score -= max(0.0, corner_ratio - 0.95) * 28.0
+    score -= max(0.0, sub_ratio - 1.05) * 32.0
+
+    # Detect ultra-bright white text pixels in bottom/top strips (subtitles / menu bars)
+    bottom_white = float(np.mean(gray[140:176, 60:260] > 230))
+    top_white = float(np.mean(gray[0:32, 0:320] > 230))
+    score -= (bottom_white + top_white) * 90.0
+
+    # Detect flat solid UI panels (very low local variance + sharp borders)
+    sat = np.max(arr, axis=2) - np.min(arr, axis=2)
+    corner_sat = float(np.mean(sat[138:178, 0:90])) + float(np.mean(sat[0:36, 230:320]))
+    if corner_sat > 140:
+        score -= 10.0
+
+    return score
+
+
 def _first_run(indices):
-    """Mengambil cluster indeks berurutan pertama (tepi luar)."""
     if not indices:
         return []
     run = [indices[0]]
@@ -234,7 +394,6 @@ def _first_run(indices):
 
 
 def _last_run(indices):
-    """Mengambil cluster indeks berurutan terakhir (tepi luar)."""
     if not indices:
         return []
     run = [indices[-1]]
@@ -278,28 +437,47 @@ def extract_inner_poster(old_cov):
                 int((y2 / 400) * h),
             ))
 
-    # Fallback inset aman jika template lama tidak ber-border putih
     return rgb.crop((int(w * 0.08), int(h * 0.24), int(w * 0.51), int(h * 0.82)))
 
 
 # ==============================================================================
-# 4. PENGAMBILAN GAMBAR (PRIORITAS STEAM FULL-BLEED -> SHOPEE TRIMMED -> FALLBACK)
+# 4. PENGAMBILAN GAMBAR (AKURAT, BEBAS UI, POSTER 3:4 UTUH TANPA CROP TEKS)
 # ==============================================================================
-def download_image(url, timeout=10):
+def download_image(url, timeout=10, mode="RGB"):
     if not url:
         return None
     try:
         resp = requests.get(str(url).strip(), headers=HEADERS, timeout=timeout)
-        if resp.status_code == 200:
-            return Image.open(io.BytesIO(resp.content)).convert("RGB")
+        if resp.status_code == 200 and len(resp.content) > 1500:
+            img = Image.open(io.BytesIO(resp.content))
+            if mode == "RGBA":
+                return img.convert("RGBA")
+            return img.convert("RGB")
     except Exception:
         return None
     return None
 
 
-def find_steam_appid(search_queries):
-    """Mencari AppID Steam dengan beberapa variasi query fallback."""
+def find_steam_appid(search_queries, sku=None):
+    """
+    Mencari AppID Steam secara akurat:
+    - Cek NON_STEAM_IDS & MANUAL_APPID_MAP terlebih dahulu.
+    - Hindari Soundtrack, DLC, Demo, In-Game Editor, Touch, Telemetry, dll.
+    - Verifikasi skor kecocokan judul & tipe appdetails == 'game'.
+    """
+    if sku in NON_STEAM_IDS:
+        return None
+    if sku in MANUAL_APPID_MAP:
+        return MANUAL_APPID_MAP[sku]
+
+    best_id = None
+    best_score = -999
+
     for q in search_queries:
+        qn = norm_title(q)
+        qtoks = set(qn.split())
+        if not qtoks:
+            continue
         try:
             url = (
                 f"https://store.steampowered.com/api/storesearch/"
@@ -307,100 +485,349 @@ def find_steam_appid(search_queries):
             )
             res = requests.get(url, headers=HEADERS, timeout=10).json()
             items = res.get("items", [])
-            if items:
-                return items[0]["id"]
         except Exception:
             continue
-    return None
+
+        for idx, it in enumerate(items[:10]):
+            name = it.get("name", "")
+            nn = norm_title(name)
+            ntoks = set(nn.split())
+            if not ntoks:
+                continue
+
+            inter = len(qtoks & ntoks)
+            if inter == 0:
+                continue
+            extra = len(ntoks - qtoks)
+            missing = len(qtoks - ntoks)
+            sc = inter * 12 - extra * 5 - missing * 7 - idx * 0.25
+
+            if nn == qn:
+                sc += 120
+            elif qn in nn and extra <= 2:
+                sc += 25
+
+            for bw in BANNED_STEAM_WORDS:
+                if bw in nn and bw not in qn:
+                    sc -= 80
+
+            if sc > best_score:
+                best_score = sc
+                best_id = it["id"]
+
+        if best_score >= 100:
+            break
+
+    # Jangan terima kecocokan yang sangat lemah (menghindari salah game seperti "Syndicate" -> "Stealth Syndicate")
+    if best_id is None or best_score < 12:
+        return None
+    return best_id
 
 
-def fetch_game_images(search_queries, screenshot_urls, old_cover_url):
+def compose_hero_logo_poster(hero_img, logo_img, target_w=600, target_h=800):
+    """
+    Membuat poster vertikal 3:4 dari library_hero.jpg + logo.png transparan Steam
+    jika poster vertikal resmi tidak tersedia.
+    """
+    poster = ImageOps.fit(hero_img.convert("RGB"), (target_w, target_h), method=Image.Resampling.LANCZOS)
+    # Vignette gelap halus agar logo terbaca sangat jelas
+    overlay = Image.new("RGBA", (target_w, target_h), (0, 0, 0, 0))
+    od = ImageDraw.Draw(overlay)
+    for y in range(int(target_h * 0.45), target_h):
+        t = (y - target_h * 0.45) / (target_h * 0.55)
+        alpha = int(175 * (t ** 1.4))
+        od.line([(0, y), (target_w, y)], fill=(0, 0, 0, alpha))
+    comp = Image.alpha_composite(poster.convert("RGBA"), overlay)
+
+    if logo_img is not None:
+        logo = logo_img.convert("RGBA")
+        # Trim transparent padding around logo
+        bbox = logo.getbbox()
+        if bbox:
+            logo = logo.crop(bbox)
+        max_lw = int(target_w * 0.84)
+        max_lh = int(target_h * 0.34)
+        lw, lh = logo.size
+        scale = min(max_lw / max(1, lw), max_lh / max(1, lh))
+        nw, nh = max(1, int(lw * scale)), max(1, int(lh * scale))
+        logo_resized = logo.resize((nw, nh), Image.Resampling.LANCZOS)
+        lx = (target_w - nw) // 2
+        ly = target_h - nh - int(target_h * 0.08)
+        comp.alpha_composite(logo_resized, (lx, ly))
+
+    return comp.convert("RGB")
+
+
+def fetch_ddg_images(query, max_results=10, prefer_portrait=False):
+    """Mencari gambar via DuckDuckGo dan mengurutkannya berdasarkan orientasi & resolusi."""
+    if DDGS is None or not query:
+        return []
+    out = []
+    try:
+        with DDGS() as ddgs:
+            results = list(ddgs.images(query, max_results=max_results))
+        for item in results:
+            url = item.get("image", "")
+            if not url or not url.startswith("http"):
+                continue
+            low = url.lower()
+            # Skip known watermarked/low-quality/wiki-icon domains
+            if any(bad in low for bad in ["watermark", "shutterstock", "getty", "istock", "alamy", "dreamstime"]):
+                continue
+            iw = item.get("width") or 0
+            ih = item.get("height") or 0
+            if prefer_portrait and iw and ih:
+                ratio = iw / max(1, ih)
+                if ratio > 0.92 or ratio < 0.48:
+                    continue
+            elif not prefer_portrait and iw and ih:
+                ratio = iw / max(1, ih)
+                if ratio < 1.2:
+                    continue
+            out.append(url)
+    except Exception:
+        return []
+    return out
+
+
+def get_steam_browse_assets(app_id):
+    """
+    Mengambil URL aset resmi Steam terbaru (termasuk URL ber-hash seperti library_capsule_2x.jpg
+    dan library_hero.jpg) melalui API IStoreBrowseService/GetItems/v1/.
+    """
+    posters = []
+    heroes = []
+    logos = []
+    try:
+        r = requests.get(
+            "https://api.steampowered.com/IStoreBrowseService/GetItems/v1/",
+            params={
+                "input_json": json.dumps({
+                    "ids": [{"appid": int(app_id)}],
+                    "context": {"language": "english", "country_code": "US"},
+                    "data_request": {"include_assets": True},
+                })
+            },
+            headers=HEADERS,
+            timeout=10,
+        ).json()
+        items = r.get("response", {}).get("store_items", [])
+        if not items:
+            return posters, heroes, logos
+        assets = items[0].get("assets", {})
+        fmt = assets.get("asset_url_format", "")
+        if not fmt:
+            return posters, heroes, logos
+
+        def make_url(rel):
+            if not rel:
+                return None
+            return "https://shared.akamai.steamstatic.com/store_item_assets/" + fmt.replace("${FILENAME}", rel)
+
+        for k in ("library_capsule_2x", "library_capsule"):
+            u = make_url(assets.get(k))
+            if u:
+                posters.append(u)
+        u_hero = make_url(assets.get("library_hero"))
+        if u_hero:
+            heroes.append(u_hero)
+        u_logo = make_url(assets.get("library_logo"))
+        if u_logo:
+            logos.append(u_logo)
+    except Exception:
+        pass
+    return posters, heroes, logos
+
+
+def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, display_title=""):
     """
     Prioritas:
-    1. Steam API: poster vertikal 600x900 + screenshot/hero full-bleed HD (tanpa bar abu-abu).
-    2. Shopee CDN (Kolom F-M): hanya fallback background, otomatis di-trim bar letterbox-nya.
-    3. DuckDuckGo Image Search: fallback game non-Steam.
-    4. Crop otomatis sisi dalam border putih cover lama (Kolom E) sebagai opsi terakhir.
+    POSTER:
+      1. Steam library_600x800_2x.jpg / 600x800.jpg / IStoreBrowseService library_capsule_2x / library_600x900
+      2. Komposit library_hero.jpg + logo.png transparan Steam
+      3. DuckDuckGo official vertical box art / cover art
+      4. Crop presisi border dalam cover lama Shopee (opsi terakhir)
+    BACKGROUND (bebas UI/HUD):
+      1. Seleksi kandidat screenshot gameplay asli Steam (skor kebersihan HUD) + HUD safe-zone crop
+      2. library_hero.jpg / background_raw Steam (bersih tanpa UI)
+      3. DuckDuckGo clean gameplay / wallpaper tanpa teks + HUD safe-zone crop
+      4. Shopee CDN (Kolom F-M) yang di-trim & di-crop HUD safe-zone
     """
     poster_img = None
     bg_img = None
+    poster_source = "none"
+    bg_source = "none"
 
-    # A. Prioritas Utama: Steam API (poster vertikal + background full-bleed HD)
-    app_id = find_steam_appid(search_queries)
+    app_id = find_steam_appid(search_queries, sku=sku)
+    hero_img = None
+    logo_img = None
+
     if app_id:
-        poster_img = download_image(
-            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900.jpg"
+        browse_posters, browse_heroes, browse_logos = get_steam_browse_assets(app_id)
+
+        # 1. Poster vertikal resmi Steam (utamakan 3:4 600x800 bila ada, lalu hashed capsule_2x / 600x900)
+        poster_candidates = [
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x800_2x.jpg",
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x800.jpg",
+            *browse_posters,
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900_2x.jpg",
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_600x900.jpg",
+            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900_2x.jpg",
+            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_600x900.jpg",
+        ]
+        for p_url in poster_candidates:
+            fetched = download_image(p_url)
+            if fetched is not None:
+                poster_img = fetched
+                poster_source = f"steam_poster({app_id})"
+                break
+
+        # Ambil hero & logo (berguna untuk fallback poster maupun fallback bg bersih tanpa UI)
+        for h_url in [
+            *browse_heroes,
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_hero.jpg",
+            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/library_hero.jpg",
+        ]:
+            hero_img = download_image(h_url)
+            if hero_img is not None:
+                break
+        for l_url in [
+            *browse_logos,
+            f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/logo.png",
+            f"https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/{app_id}/logo.png",
+        ]:
+            logo_img = download_image(l_url, mode="RGBA")
+            if logo_img is not None:
+                break
+
+        if poster_img is None and hero_img is not None and logo_img is not None:
+            poster_img = compose_hero_logo_poster(hero_img, logo_img, 600, 800)
+            poster_source = f"steam_hero_logo({app_id})"
+
+        # Game manajemen/strategi/olahraga sering punya screenshot penuh menu/tabel UI
+        ui_heavy_keywords = (
+            "football manager", "ara history", "humankind", "europa universalis",
+            "star trek infinite", "pc building simulator", "madden", "schedule i",
         )
-        # Coba ambil screenshot HD acak dari Steam appdetails
+        is_ui_heavy = any(k in display_title.lower() for k in ui_heavy_keywords)
+
+        # 2. Background: Seleksi kandidat screenshot gameplay Steam terbersih + HUD safe-zone crop
+        best_ss = None
+        best_ss_score = -999.0
         try:
             detail_url = f"https://store.steampowered.com/api/appdetails?appids={app_id}"
             d_resp = requests.get(detail_url, headers=HEADERS, timeout=10).json()
             app_data = d_resp.get(str(app_id), {}).get("data", {})
             ss_list = app_data.get("screenshots", [])
-            if ss_list:
-                random.shuffle(ss_list)
-                for ss in ss_list[:3]:
-                    bg_img = download_image(ss.get("path_full"))
-                    if bg_img is not None:
-                        break
-            if bg_img is None and app_data.get("background_raw"):
-                bg_img = download_image(app_data["background_raw"])
+            if ss_list and not (is_ui_heavy and hero_img is not None):
+                # Sample up to 8 diverse screenshots (skip index 0 which often has title card)
+                sample = ss_list[1:9] if len(ss_list) > 2 else ss_list[:8]
+                for ss in sample:
+                    cand = download_image(ss.get("path_full"), timeout=8)
+                    if cand is None:
+                        continue
+                    cropped = crop_hud_safe_zone(cand)
+                    sc = score_clean_gameplay(cropped)
+                    if sc > best_ss_score:
+                        best_ss_score = sc
+                        best_ss = cropped
+
+            if is_ui_heavy and hero_img is not None:
+                bg_img = trim_letterbox(hero_img)
+                bg_source = f"steam_hero_ui_safe({app_id})"
+            elif best_ss is not None and best_ss_score >= 60.0:
+                bg_img = best_ss
+                bg_source = f"steam_ss_clean({app_id}, sc={best_ss_score:.1f})"
+            elif hero_img is not None:
+                bg_img = trim_letterbox(hero_img)
+                bg_source = f"steam_hero({app_id})"
+            elif best_ss is not None:
+                bg_img = best_ss
+                bg_source = f"steam_ss_fallback({app_id}, sc={best_ss_score:.1f})"
+            elif app_data.get("background_raw"):
+                bg_raw = download_image(app_data["background_raw"])
+                if bg_raw is not None:
+                    bg_img = trim_letterbox(bg_raw)
+                    bg_source = f"steam_bg_raw({app_id})"
         except Exception:
-            pass
+            if hero_img is not None:
+                bg_img = trim_letterbox(hero_img)
+                bg_source = f"steam_hero_err({app_id})"
 
-        # Fallback key-art lebar Steam jika appdetails tidak punya screenshot
-        if bg_img is None:
-            bg_img = download_image(
-                f"https://cdn.akamai.steamstatic.com/steam/apps/{app_id}/library_hero.jpg"
-            )
-
-    # B. Fallback Background: Foto Produk 1-8 (Kolom F-M) Shopee + auto-trim letterbox
-    if bg_img is None:
-        valid_ss = [str(u).strip() for u in screenshot_urls if u and str(u).strip().startswith("http")]
-        random.shuffle(valid_ss)
-        for ss_url in valid_ss[:3]:
-            fetched = download_image(ss_url)
-            if fetched is not None:
-                bg_img = trim_letterbox(fetched)
+    # C. Fallback Poster non-Steam: DuckDuckGo official vertical box art / cover art
+    base_q = search_queries[0] if search_queries else display_title
+    if poster_img is None and base_q:
+        urls = fetch_ddg_images(f"{base_q} PC game official cover art vertical box art", max_results=12, prefer_portrait=True)
+        for u in urls:
+            fetched = download_image(u, timeout=8)
+            if fetched is None:
+                continue
+            w, h = fetched.size
+            if w < 300 or h < 400:
+                continue
+            ratio = w / max(1, h)
+            if 0.55 <= ratio <= 0.85:
+                poster_img = trim_letterbox(fetched)
+                poster_source = "ddg_vertical_cover"
                 break
 
-    # C. Fallback DuckDuckGo jika masih ada yang kosong (game non-Steam)
-    if (poster_img is None or bg_img is None) and DDGS is not None and search_queries:
-        try:
-            with DDGS() as ddgs:
-                results = list(ddgs.images(f"{search_queries[0]} PC game artwork wallpaper", max_results=6))
-                random.shuffle(results)
-                for item in results:
-                    fetched = download_image(item.get("image"), timeout=8)
-                    if fetched is None:
-                        continue
-                    if poster_img is None:
-                        poster_img = trim_letterbox(fetched)
-                    elif bg_img is None:
-                        bg_img = trim_letterbox(fetched)
-                    if poster_img is not None and bg_img is not None:
-                        break
-        except Exception:
-            pass
+    # D. Fallback Background non-Steam: DuckDuckGo wallpaper / clean gameplay art tanpa UI
+    if bg_img is None and base_q:
+        urls = fetch_ddg_images(f"{base_q} wallpaper landscape no text 1920x1080", max_results=10, prefer_portrait=False)
+        best_ddg = None
+        best_ddg_score = -999.0
+        for u in urls[:6]:
+            fetched = download_image(u, timeout=8)
+            if fetched is None:
+                continue
+            cropped = crop_hud_safe_zone(fetched, top_pct=0.06, bottom_pct=0.08, left_pct=0.05, right_pct=0.05)
+            sc = score_clean_gameplay(cropped)
+            if sc > best_ddg_score:
+                best_ddg_score = sc
+                best_ddg = cropped
+        if best_ddg is not None:
+            bg_img = best_ddg
+            bg_source = f"ddg_clean_bg(sc={best_ddg_score:.1f})"
 
-    # D. Fallback terakhir poster: crop presisi di dalam border putih cover lama (Kolom E)
+    # E. Fallback Background Shopee CDN (Kolom F-M) + scoring & HUD safe-zone crop
+    if bg_img is None:
+        valid_ss = [str(u).strip() for u in screenshot_urls if u and str(u).strip().startswith("http")]
+        best_sh = None
+        best_sh_score = -999.0
+        for ss_url in valid_ss[:6]:
+            fetched = download_image(ss_url)
+            if fetched is None:
+                continue
+            cropped = crop_hud_safe_zone(fetched)
+            sc = score_clean_gameplay(cropped)
+            if sc > best_sh_score:
+                best_sh_score = sc
+                best_sh = cropped
+        if best_sh is not None:
+            bg_img = best_sh
+            bg_source = f"shopee_ss_clean(sc={best_sh_score:.1f})"
+
+    # F. Fallback terakhir poster: crop presisi di dalam border putih cover lama (Kolom E)
     if poster_img is None and old_cover_url:
         old_cov = download_image(old_cover_url)
         if old_cov is not None:
             poster_img = extract_inner_poster(old_cov)
+            poster_source = "old_cover_inner"
             if bg_img is None:
-                bg_img = poster_img.copy()
+                bg_img = crop_hud_safe_zone(poster_img)
+                bg_source = "old_cover_bg"
 
     if poster_img is None and bg_img is not None:
         poster_img = bg_img.copy()
+        poster_source = "from_bg"
     if bg_img is None and poster_img is not None:
         bg_img = poster_img.copy()
+        bg_source = "from_poster"
 
-    # Pastikan background selalu bebas letterbox bar sebelum dirender
     if bg_img is not None:
         bg_img = trim_letterbox(bg_img)
 
-    return poster_img, bg_img
+    return poster_img, bg_img, app_id, poster_source, bg_source
 
 
 # ==============================================================================
@@ -408,6 +835,8 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url):
 # ==============================================================================
 def load_font(size):
     candidates = [
+        "static/Montserrat-Regular.ttf",
+        "static/Montserrat-Medium.ttf",
         "Montserrat-Regular.ttf",
         "Montserrat-Medium.ttf",
         "C:/Windows/Fonts/GOTHIC.TTF",
@@ -424,8 +853,7 @@ def load_font(size):
 def get_dominant_color(img):
     """Mengambil warna dominan yang cukup gelap & kaya warna agar tint tidak terlihat pudar/abu-abu."""
     small = img.resize((50, 50))
-    pixels = list(small.getdata())
-    # Utamakan piksel yang punya saturasi warna (bukan abu-abu polos)
+    pixels = list(small.get_flattened_data()) if hasattr(small, "get_flattened_data") else list(small.getdata())
     colorful = [p for p in pixels if (max(p) - min(p)) > 25 and 25 < sum(p) / 3 < 210]
     pool = colorful if len(colorful) >= 30 else [p for p in pixels if 25 < sum(p) / 3 < 210]
     if not pool:
@@ -434,6 +862,17 @@ def get_dominant_color(img):
     g = sum(p[1] for p in pool) // len(pool)
     b = sum(p[2] for p in pool) // len(pool)
     return (int(r * 0.45), int(g * 0.45), int(b * 0.45))
+
+
+def fit_poster_no_crop(poster_img, max_w, max_h):
+    """
+    Memasukkan poster ke dalam slot rasio 3:4 (max_w x max_h) tanpa memotong teks nama game
+    dan tanpa sidebar abu-abu di dalam border putih:
+    - Poster di-scale proporsional hingga pas di dalam max_w x max_h (100% utuh).
+    - Border putih membungkus pas tepat di sekeliling poster.
+    """
+    rgb = poster_img.convert("RGB")
+    return ImageOps.contain(rgb, (max_w, max_h), method=Image.Resampling.LANCZOS)
 
 
 def get_tracked_width(draw, text, font, tracking):
@@ -580,7 +1019,7 @@ def draw_steam_logo(canvas, x, y, size=62):
 
 
 def render_cover(display_title, poster_img, bg_img, save_path):
-    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop."""
+    """Merender cover 1000x1000 full-bleed sesuai layout Joshua Gaming Shop (poster rasio 3:4 utuh)."""
     W, H = 1000, 1000
     LEFT_MARGIN = 56
     RIGHT_MARGIN = 950
@@ -599,10 +1038,13 @@ def render_cover(display_title, poster_img, bg_img, save_path):
     ov_draw.rectangle([0, 0, 295, H], fill=(12, 4, 6, 165))
     canvas = Image.alpha_composite(canvas, overlay)
 
-    # 3. Poster vertikal kiri + border putih 8px
-    box_x, box_y = LEFT_MARGIN, 216
-    box_w, box_h = 479, 629
-    fitted_poster = ImageOps.fit(poster_img, (box_w, box_h), method=Image.Resampling.LANCZOS)
+    # 3. Poster vertikal kiri di dalam slot rasio 3:4 (474x632) + border putih 8px pas tanpa crop teks
+    slot_x, slot_y = LEFT_MARGIN, 214
+    slot_w, slot_h = 474, 632
+    fitted_poster = fit_poster_no_crop(poster_img, slot_w, slot_h)
+    box_w, box_h = fitted_poster.size
+    box_x = slot_x + (slot_w - box_w) // 2
+    box_y = slot_y + (slot_h - box_h) // 2
     canvas.paste(fitted_poster, (box_x, box_y))
 
     # 4. Logo D-Pad (kanan atas) & Logo Steam (kiri bawah)
@@ -652,11 +1094,11 @@ def render_cover(display_title, poster_img, bg_img, save_path):
     draw_tracked_text_right(draw, RIGHT_MARGIN, 906, SHOP_LINE_1, f_shop, tracking=6)
     draw_tracked_text_right(draw, RIGHT_MARGIN, 938, SHOP_LINE_2, f_shop, tracking=6)
 
-    canvas.convert("RGB").save(save_path, "JPEG", quality=90, optimize=True)
+    canvas.convert("RGB").save(save_path, "JPEG", quality=92, optimize=True)
 
 
 # ==============================================================================
-# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE
+# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE (KHUSUS 105 TARGET_IDS)
 # ==============================================================================
 def main():
     print(f"Membuka file Excel: {EXCEL_INPUT} ...")
@@ -666,6 +1108,7 @@ def main():
     processed = 0
     skipped = 0
     failed = []
+    report_lines = []
 
     for row in range(START_ROW, ws.max_row + 1):
         product_id = ws.cell(row=row, column=COL_ID).value
@@ -679,7 +1122,12 @@ def main():
 
         if sku in SKIP_IDS or "Softwares" in category or "REQUEST GAME" in str(raw_name).upper():
             skipped += 1
-            print(f"[SKIP NON-GAME] Row {row} | {sku} | {raw_name}")
+            continue
+
+        # PENTING: Hanya proses ID yang ada di TARGET_IDS.
+        # Baris di luar TARGET_IDS TIDAK DIUBAH sama sekali (tetap pakai link asli EXCEL_INPUT).
+        if sku not in TARGET_IDS:
+            skipped += 1
             continue
 
         if TEST_LIMIT is not None and processed >= TEST_LIMIT:
@@ -697,7 +1145,9 @@ def main():
         screenshot_urls = [ws.cell(row=row, column=c).value for c in COL_SCREENSHOTS]
         old_cover_url = ws.cell(row=row, column=COL_COVER).value
 
-        poster_img, bg_img = fetch_game_images(search_queries, screenshot_urls, old_cover_url)
+        poster_img, bg_img, app_id, p_src, b_src = fetch_game_images(
+            search_queries, screenshot_urls, old_cover_url, sku=sku, display_title=display_title
+        )
         if poster_img is None:
             failed.append(f"Row {row} | {sku} | {raw_name} -> queries: {search_queries}")
             print(f"[GAGAL] Row {row} | {display_title}")
@@ -706,18 +1156,20 @@ def main():
         render_cover(display_title, poster_img, bg_img, out_path)
         ws.cell(row=row, column=COL_COVER).value = f"{BASE_URL}/{filename}"
         processed += 1
-        print(f"[{processed}] OK -> {display_title} ({filename})")
+        line = f"[{processed:3d}] {sku} | {display_title} | app={app_id} | p={p_src} | b={b_src}"
+        print(line, flush=True)
+        report_lines.append(line)
 
-        if processed % 50 == 0:
+        if processed % 25 == 0:
             wb.save(EXCEL_OUTPUT)
-            print(f"--- Progres disimpan sementara ({processed} game) ---")
+            print(f"--- Progres disimpan sementara ({processed} game) ---", flush=True)
 
-        time.sleep(0.35)
+        time.sleep(0.2)
 
     wb.save(EXCEL_OUTPUT)
     print("\n=== SELESAI ===")
     print(f"Berhasil diproses  : {processed} game")
-    print(f"Dilewati (non-game): {skipped} produk")
+    print(f"Dilewati (non-tgt) : {skipped} produk")
     print(f"Gagal gambar       : {len(failed)} game")
     print(f"File Excel baru    : {EXCEL_OUTPUT}")
 
