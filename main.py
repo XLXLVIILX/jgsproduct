@@ -35,29 +35,11 @@ TEST_LIMIT = 9999
 # Set True jika ingin menimpa gambar lama di output_covers; False untuk auto-resume
 OVERWRITE_EXISTING = True
 
-# Hanya 105 ID target berikut yang akan di-remake & di-update link Foto Sampul-nya di Excel output
+# Hanya 12 ID target berikut yang akan di-remake & di-update link Foto Sampul-nya di Excel output
 TARGET_IDS = {
-    "29743597117", "41826533533", "41926428506", "42426423491", "42826433480",
-    "42926423497", "43126428522", "43326423487", "43826557990", "44226423549",
-    "44226533510", "44601450990", "45008231443", "45101451130", "45406625234",
-    "45456266877", "45701450994", "45751451276", "45801524198", "45851451218",
-    "46051451223", "46451451267", "46451465832", "46451465836", "46551451211",
-    "46551465873", "46951465957", "46951465968", "46951465971", "47151451182",
-    "47451451274", "47551451286", "47851456091", "47851465935", "47951465822",
-    "48351456019", "48351456097", "48351465892", "48354096644", "48401667065",
-    "48601667085", "48611405393", "48751456110", "48751465856", "48751465909",
-    "48851456121", "48851662338", "48851662414", "48901465643", "48901465648",
-    "48901465662", "48911396879", "49101937853", "49451456012", "49451465955",
-    "49451465961", "49451465973", "49511400628", "49511400701", "49511400707",
-    "49601465682", "49751465912", "49751465937", "49951451017", "49951451088",
-    "50001647093", "50051431266", "50051436103", "50151436105", "50151445931",
-    "50207179505", "50251500968", "50351431103", "50351431120", "50351431127",
-    "50451431040", "50451445816", "50451642403", "50451642479", "50701445604",
-    "50851656242", "50851656244", "50951656254", "51054048395", "51151642427",
-    "51251431022", "51551431102", "51801445707", "51851431094", "51901445616",
-    "51901445686", "51951494446", "52001445592", "52161374359", "52251430981",
-    "52411376904", "52451431014", "52501445692", "52701637462", "52751656192",
-    "53001445658", "53001637369", "53151496802", "53401445675", "53401445702",
+    "49751465937", "49451465961", "48911396879", "50001647093", "50051431266",
+    "50151436105", "50951656254", "51151642427", "51801445707", "53151496802",
+    "53401445675", "53401445702",
 }
 
 # Mapping manual AppID Steam yang terverifikasi (untuk game delisted / ambigu / remake)
@@ -116,7 +98,6 @@ PREFER_HERO_BG_IDS = {
     "48851662414",  # Final Fantasy XII The Zodiac Age (menu license board di screenshot)
     "49951451017",  # Daemon X Machina: Titanic Scion (label HUD di screenshot)
     "52411376904",  # Magical Princess (menu skill di screenshot)
-    "48911396879",  # PRAGMATA (elemen UI LOCKDOWN di screenshot)
     "46951465971",  # Riders Republic (angka HUD di tepi kanan screenshot)
     "49511400707",  # Pratfall (pakai official hero art bersih)
     "52701637462",  # Resident Evil 4 (2005) (pakai official hero art bersih)
@@ -124,7 +105,7 @@ PREFER_HERO_BG_IDS = {
 }
 
 # Override URL manual bila ada poster / background tertentu yang perlu diganti presisi
-# (terverifikasi dari LaunchBox GamesDB & GOG agar bebas banner rusak / UI / crop)
+# (terverifikasi dari LaunchBox GamesDB, Steam & GOG agar bebas banner rusak / UI / crop)
 MANUAL_POSTER_URL_MAP = {
     "46951465968": "https://images.launchbox-app.com/r2_0077e2ce-f5c3-49ec-875f-3a17c3d24d38.png",  # Splinter Cell: Chaos Theory (600x900)
     "48901465643": "https://images.gog-statics.com/1b67909a6d5f2079d05fbef50be6618d796acc85b4686bc456fadb2e716038ad.jpg",  # TimeShift (GOG clean)
@@ -140,6 +121,13 @@ MANUAL_POSTER_URL_MAP = {
     "41926428506": "https://images.launchbox-app.com/bb59e9da-3d96-4ba4-8567-9b40c31c47f3.jpg",  # Syndicate (2012, PC)
     "48851662338": "https://images.launchbox-app.com/49348ba9-029d-4351-863b-9b6ad39cae80.jpg",  # Halo Wars 2 (1440x2160)
     "48751465856": "https://images.launchbox-app.com/de7c7b0d-3647-48e4-aabf-6c174ec5f82e.jpg",  # KINGDOM HEARTS Melody of Memory (1440x2160)
+    # 12 target remake posters (borderless exact 2:3 / clean PC box art)
+    "49751465937": "https://images.launchbox-app.com/5b3ea34e-ce2e-45f3-9755-8588278ae44c.png",  # The Amazing Spider-Man (600x900)
+    "50001647093": "https://images.launchbox-app.com/d9f31a21-188b-47db-95e6-6d2ef0bd339b.jpg",  # Assassin's Creed III Remastered (800x1200)
+    "50151436105": "https://images.launchbox-app.com/9cac8be7-0c2c-419a-8b0f-4dfc5bad5004.jpg",  # Call of Duty: Modern Warfare Remastered (600x900)
+    "50951656254": "https://images.launchbox-app.com/7699d89c-d52b-4788-8508-f3598dfff9d3.png",  # FINAL FANTASY XIII-2 (600x900)
+    "51151642427": "https://images.launchbox-app.com/r2_8f3d7a59-8d42-4b4e-8d53-ea7e115a6d5a.jpg",  # Driver: San Francisco (PC 775x1090)
+    "51801445707": "https://images.launchbox-app.com/b5dc4c0b-5ff7-4ef2-b97a-2e447919b13f.png",  # Call of Duty: MW2 Campaign Remastered (600x900)
 }
 MANUAL_BG_URL_MAP = {
     "46951465968": "https://images.launchbox-app.com/615a05a8-3836-4e80-bf82-0bca283899d7.jpg",  # Splinter Cell: Chaos Theory (1920x1080)
@@ -158,6 +146,18 @@ MANUAL_BG_URL_MAP = {
     "48851662338": "https://images.launchbox-app.com/r2_25e00268-3160-4bad-b18a-112ee387d798.jpg",  # Halo Wars 2 (3556x2000)
     "48751465856": "https://images.launchbox-app.com/bcc67c5b-16b6-4b6c-b2d1-22c9c5b733e8.jpg",  # KINGDOM HEARTS Melody of Memory (1920x1080)
     "45101451130": "https://images.launchbox-app.com/11f31490-2a6f-4424-b179-a2c535636fdb.jpg",  # FINAL FANTASY I-VI Bundle (clean pixel art fanart)
+    # 12 target remake clean UI-free gameplay / fanart backgrounds
+    "48911396879": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3357650/8913ab7128c72ddd1b407c274e9615b2f6e658a2/ss_8913ab7128c72ddd1b407c274e9615b2f6e658a2.1920x1080.jpg?t=1797909207",  # PRAGMATA gameplay #2
+    "49451465961": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1332010/ss_e8f0cbd5efdba352e89c4cfcee3fe991a1e1be8a.1920x1080.jpg?t=1785424330",  # Stray neon alley #0
+    "49751465937": "https://images.launchbox-app.com/a77e958b-0cd4-4beb-bb19-4c8cac54df42.jpg",  # The Amazing Spider-Man (3840x2160)
+    "50001647093": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/911400/ss_63cd3caea8cbe8881aadd73a98a334a77d320f3a.1920x1080.jpg?t=1786631735",  # AC3 Remastered forest leap #1
+    "50051431266": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/838380/ss_66a519981ec336cbb3f3f1b8bdf4daddcd7426e4.1920x1080.jpg?t=1781139571",  # DOA 6 stage #4
+    "50151436105": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/393080/ss_e038703be57131b2a3535015dadcba7e603e7baf.1920x1080.jpg?t=1780963789",  # CoD MWR sniper #3
+    "50951656254": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/292140/ss_31b718794f7b5a11debc272c4e2bd7455da45094.1920x1080.jpg?t=1775177243",  # FF XIII-2 #1
+    "51151642427": "https://images.launchbox-app.com/f7eaac19-9cb8-4a02-bfa0-549699318874.jpg",  # Driver: San Francisco (1920x1080)
+    "53151496802": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1388590/ss_d6b56425a0f2c950cc2d5b37569d39891978ea6e.1920x1080.jpg?t=1781263976",  # Yakuza 6 Onomichi street #5
+    "53401445675": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400430/ss_f28e98c1aac68d0ba025cf8e327025f906050069.1920x1080.jpg?t=1757478014",  # Capcom FC 2 Power Stone #3
+    "53401445702": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/42680/ss_9f1fa5b5127f5d079baeed252c9f951d504f5f8d.1920x1080.jpg?t=1788479870",  # CoD MW3 urban combat #0
 }
 
 # Teks & Branding Cover
@@ -731,14 +731,19 @@ def fetch_game_images(search_queries, screenshot_urls, old_cover_url, sku=None, 
     if sku in MANUAL_POSTER_URL_MAP:
         fetched = download_image(MANUAL_POSTER_URL_MAP[sku], timeout=12)
         if fetched is not None:
-            poster_img = trim_letterbox(fetched)
+            poster_img = fetched
             poster_source = "manual_poster"
 
     if sku in MANUAL_BG_URL_MAP:
-        fetched = download_image(MANUAL_BG_URL_MAP[sku], timeout=12)
+        bg_url = MANUAL_BG_URL_MAP[sku]
+        fetched = download_image(bg_url, timeout=12)
         if fetched is not None:
-            bg_img = trim_letterbox(fetched)
-            bg_source = "manual_bg"
+            if "steamstatic.com" in bg_url and "/ss_" in bg_url:
+                bg_img = crop_hud_safe_zone(fetched)
+                bg_source = "manual_bg_ss"
+            else:
+                bg_img = trim_letterbox(fetched)
+                bg_source = "manual_bg"
 
     if poster_img is not None and bg_img is not None:
         return poster_img, bg_img, MANUAL_APPID_MAP.get(sku), poster_source, bg_source
@@ -1185,7 +1190,7 @@ def render_cover(display_title, poster_img, bg_img, save_path):
 
 
 # ==============================================================================
-# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE (KHUSUS 105 TARGET_IDS)
+# 6. EKSEKUSI BATCH DARI EXCEL SHOPEE (KHUSUS 12 TARGET_IDS)
 # ==============================================================================
 def main():
     print(f"Membuka file Excel: {EXCEL_INPUT} ...")
